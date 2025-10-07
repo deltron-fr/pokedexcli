@@ -7,14 +7,32 @@ import (
 	"os"
 )
 
-type cliCommand struct {
-	name 		string
-	description string
-	callback	func() error
+type commandFunc func(*paginationConfig) error
+
+type Location struct {
+	Area []Result `json:"results"`
+	Next string `json:"next"`
+	Previous string `json:"previous"`
+}
+
+type Result struct {
+	Name string `json:"name"`
 }
 
 
-func commandMap() map[string]cliCommand {
+type cliCommand struct {
+	name 		string
+	description string
+	callback	commandFunc
+}
+
+type paginationConfig struct {
+	Next 		string
+	Previous	string
+}
+
+
+func commands() map[string]cliCommand {
 	commands := map[string]cliCommand{
 		"exit": {
 			name:			"exit",
@@ -26,11 +44,20 @@ func commandMap() map[string]cliCommand {
 			description: 	"Displays a help message",
 			callback: 		commandHelp,
 		},
+		"map": {
+			name: 			"map",
+			description: 	"Displays next 20 world locations",
+			callback: 		commandMap,
+		},
+		"mapb": {
+			name: 			"mapb",
+			description: 	"Displays previous 20 locations",
+			callback: 		commandMapB,
+		},
 	}
 
 	return commands
 }
-
 
 
 func cleanInput(text string) []string {
@@ -48,6 +75,8 @@ func cleanInput(text string) []string {
 
 func startRepl() { 
 	scanner := bufio.NewScanner(os.Stdin)
+
+	cfg := &paginationConfig{} 
 	
 	for {
 		fmt.Print("Pokedex >")
@@ -60,9 +89,9 @@ func startRepl() {
 				continue
 			}
 
-			commands := commandMap()
+			commands := commands()
 			if value, exists := commands[s[0]]; exists {
-				value.callback()
+				value.callback(cfg)
 			} else {
 				fmt.Print("Unknown command")
 			}

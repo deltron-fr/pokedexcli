@@ -2,9 +2,9 @@ package main
 
 import "fmt"
 
-func commandHelp() error {
+func commandHelp(config *paginationConfig) error {
 	fmt.Print("Welcome to the Pokedex!\nUsage:\n\n")
-	commands := commandMap()
+	commands := commands()
 	for _, command := range commands {
 		fmt.Printf("%s: %s\n", command.name, command.description)
 	}
