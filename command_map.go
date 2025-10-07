@@ -1,9 +1,9 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"net/http"
+
+	"github.com/deltron-fr/pokedexcli/internal/pokeapi"
 )
 
 func commandMap(config *paginationConfig) error {
@@ -13,7 +13,7 @@ func commandMap(config *paginationConfig) error {
 		url = "https://pokeapi.co/api/v2/location-area?limit=20"
 	}
 
-	page, err := fetchLocationPage(url)
+	page, err := pokeapi.FetchLocationPage(url)
 	if err != nil {
 		return err
 	}
@@ -28,28 +28,6 @@ func commandMap(config *paginationConfig) error {
 
 }
 
-func fetchLocationPage(url string) (Location, error){
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		return Location{}, err
-	}
-
-	client := &http.Client{}
-	res, err := client.Do(req)
-	if err != nil {
-		return Location{}, err
-	}
-	defer res.Body.Close()
-
-	var location Location
-	decoder := json.NewDecoder(res.Body)
-	if err := decoder.Decode(&location); err != nil {
-		return Location{}, err
-	}
-
-	return location, nil
-}
-
 func commandMapB(config *paginationConfig) error {
 	url := config.Previous
 	if url == "" {
@@ -57,7 +35,7 @@ func commandMapB(config *paginationConfig) error {
 		return nil
 	}
 
-	page, err := fetchLocationPage(url)
+	page, err := pokeapi.FetchLocationPage(url)
 	if err != nil {
 		return err
 	}

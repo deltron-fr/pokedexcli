@@ -9,17 +9,6 @@ import (
 
 type commandFunc func(*paginationConfig) error
 
-type Location struct {
-	Area []Result `json:"results"`
-	Next string `json:"next"`
-	Previous string `json:"previous"`
-}
-
-type Result struct {
-	Name string `json:"name"`
-}
-
-
 type cliCommand struct {
 	name 		string
 	description string
