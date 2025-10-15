@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"errors"
 	"time"
 	"encoding/json"
 
@@ -22,9 +21,9 @@ func commandMap(config *paginationConfig) error {
 		url = "https://pokeapi.co/api/v2/location-area?limit=20"
 	}
 
-
-	value, exists := cache.Get(url)
+	data, exists := cache.Get(url)
 	if !exists {
+
 		page, body, err := pokeapi.FetchLocationPage(url)
 		if err != nil {
 			return err
@@ -40,8 +39,9 @@ func commandMap(config *paginationConfig) error {
 		cache.Add(url, body)
 
 	} else {
+		fmt.Printf("key found, value: %v", data)
 		p := &pokeapi.Location{}
-		err := json.Unmarshal(value, p)
+		err := json.Unmarshal(data, p)
 		if err != nil {
 			return err
 		}
@@ -62,10 +62,10 @@ func commandMap(config *paginationConfig) error {
 func commandMapB(config *paginationConfig) error {
 	url := config.Previous
 	if url == "" {
-		return errors.New("you're on the first page")
+		fmt.Print("you're on the first page!")
 	}
 
-	value, exists := cache.Get(url)
+	data, exists := cache.Get(url)
 	if !exists {
 		page, body, err := pokeapi.FetchLocationPage(url)
 		if err != nil {
@@ -80,9 +80,10 @@ func commandMapB(config *paginationConfig) error {
 		config.Previous = page.Previous
 
 		cache.Add(url, body)
+
 	} else {
 		p := &pokeapi.Location{}
-		err := json.Unmarshal(value, p)
+		err := json.Unmarshal(data, p)
 		if err != nil {
 			return err
 		}

@@ -19,6 +19,7 @@ func FetchLocationPage(url string) (Location, []byte, error){
 	}
 	defer res.Body.Close()
 
+
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
     	return Location{}, nil, err
@@ -26,10 +27,9 @@ func FetchLocationPage(url string) (Location, []byte, error){
 
 
 	var location Location
-	decoder := json.NewDecoder(res.Body)
-	if err := decoder.Decode(&location); err != nil {
-		return Location{}, nil, err
-	}
+	if err := json.Unmarshal(body, &location); err != nil {
+        return Location{}, nil, err
+    }
 
 	return location, body, nil
 }
