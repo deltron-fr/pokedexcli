@@ -102,6 +102,7 @@ func commandCatch(config *paginationConfig, args ...string) error {
 		fmt.Printf("%s escaped!\n", page.Name)
 	} else {
 		fmt.Printf("%s was caught!\n", page.Name)
+		fmt.Print("You may now inspect it with the inspect command.\n")
 		m[page.Name] = page
 	}
 
