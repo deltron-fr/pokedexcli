@@ -2,9 +2,18 @@ package main
 
 import (
 	"fmt"
+	"errors"
+	"time"
+	"encoding/json"
 
 	"github.com/deltron-fr/pokedexcli/internal/pokeapi"
+	"github.com/deltron-fr/pokedexcli/internal/pokecache"
 )
+
+const interval = (5 * time.Second)
+
+var cache *pokecache.Cache = pokecache.NewCache(interval)
+
 
 func commandMap(config *paginationConfig) error {
 	url := config.Next
@@ -13,17 +22,39 @@ func commandMap(config *paginationConfig) error {
 		url = "https://pokeapi.co/api/v2/location-area?limit=20"
 	}
 
-	page, err := pokeapi.FetchLocationPage(url)
-	if err != nil {
-		return err
-	}
 
-	for i := 0; i < 20; i++ {
-		fmt.Printf("%v\n", page.Area[i].Name)
-	}
+	value, exists := cache.Get(url)
+	if !exists {
+		page, body, err := pokeapi.FetchLocationPage(url)
+		if err != nil {
+			return err
+		}
 
-	config.Next = page.Next
-	config.Previous = page.Previous
+		for i := 0; i < len(page.Area); i++ {
+			fmt.Printf("%v\n", page.Area[i].Name)
+		}
+
+		config.Next = page.Next
+		config.Previous = page.Previous
+
+		cache.Add(url, body)
+
+	} else {
+		p := &pokeapi.Location{}
+		err := json.Unmarshal(value, p)
+		if err != nil {
+			return err
+		}
+
+		for i := 0; i < len(p.Area); i++ {
+			fmt.Printf("%v\n", p.Area[i].Name)
+		}
+
+		config.Next = p.Next
+		config.Previous = p.Previous
+
+	}
+	
 	return nil
 
 }
@@ -31,21 +62,39 @@ func commandMap(config *paginationConfig) error {
 func commandMapB(config *paginationConfig) error {
 	url := config.Previous
 	if url == "" {
-		fmt.Print("you're on the first page")
-		return nil
+		return errors.New("you're on the first page")
 	}
 
-	page, err := pokeapi.FetchLocationPage(url)
-	if err != nil {
-		return err
-	}
+	value, exists := cache.Get(url)
+	if !exists {
+		page, body, err := pokeapi.FetchLocationPage(url)
+		if err != nil {
+			return err
+		}
 
-	for i := 0; i < 20; i++ {
-		fmt.Printf("%v\n", page.Area[i].Name)
-	}
+		for i := 0; i < len(page.Area); i++ {
+			fmt.Printf("%v\n", page.Area[i].Name)
+		}
 
-	config.Next = page.Next
-	config.Previous = page.Previous
+		config.Next = page.Next
+		config.Previous = page.Previous
+
+		cache.Add(url, body)
+	} else {
+		p := &pokeapi.Location{}
+		err := json.Unmarshal(value, p)
+		if err != nil {
+			return err
+		}
+
+		for i := 0; i < len(p.Area); i++ {
+			fmt.Printf("%v\n", p.Area[i].Name)
+		}
+
+		config.Next = p.Next
+		config.Previous = p.Previous
+	}
+	
 	return nil
 
 }

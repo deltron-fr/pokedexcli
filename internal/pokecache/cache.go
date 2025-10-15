@@ -51,7 +51,6 @@ func (c *Cache) Get(key string) ([]byte, bool) {
 func (c *Cache) reapLoop() {
 
 	ticker := time.NewTicker(c.interval)
-
 	defer ticker.Stop()
 
 	for t := range ticker.C {
@@ -62,7 +61,7 @@ func (c *Cache) reapLoop() {
 			if elapsed > c.interval {
 				delete(c.cEntry, k)
 			}
-		c.mu.Unlock()
 		}
+		c.mu.Unlock()
 	}
 }
