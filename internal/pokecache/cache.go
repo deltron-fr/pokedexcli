@@ -3,21 +3,20 @@ package pokecache
 import (
 	"sync"
 	"time"
-)	
-
+)
 
 type Cache struct {
-	cEntry map[string]cacheEntry
-	mu sync.Mutex
+	cEntry   map[string]cacheEntry
+	mu       sync.Mutex
 	interval time.Duration
 }
 
 type cacheEntry struct {
 	createdAt time.Time
-	val []byte
+	val       []byte
 }
 
-func NewCache(interval time.Duration) *Cache{
+func NewCache(interval time.Duration) *Cache {
 	m := make(map[string]cacheEntry)
 	cache := Cache{cEntry: m, interval: interval}
 
@@ -30,9 +29,9 @@ func (c *Cache) Add(key string, val []byte) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	cEntry := cacheEntry{
-		  createdAt: time.Now(),
-		  val: val,
-		}
+		createdAt: time.Now(),
+		val:       val,
+	}
 	c.cEntry[key] = cEntry
 
 }

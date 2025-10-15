@@ -1,53 +1,56 @@
 package main
 
 import (
-	"strings"
-	"fmt"
 	"bufio"
+	"fmt"
 	"os"
+	"strings"
 )
 
-type commandFunc func(*paginationConfig) error
+type commandFunc func(*paginationConfig, string) error
 
 type cliCommand struct {
-	name 		string
+	name        string
 	description string
-	callback	commandFunc
+	callback    commandFunc
 }
 
 type paginationConfig struct {
-	Next 		string
-	Previous	string
+	Next     string
+	Previous string
 }
-
 
 func commands() map[string]cliCommand {
 	commands := map[string]cliCommand{
 		"exit": {
-			name:			"exit",
-			description:	"Exit the Pokedex",
-			callback:		commandExit,
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
 		},
 		"help": {
-			name:			"help",
-			description: 	"Displays a help message",
-			callback: 		commandHelp,
+			name:        "help",
+			description: "Displays a help message",
+			callback:    commandHelp,
 		},
 		"map": {
-			name: 			"map",
-			description: 	"Displays next 20 world locations",
-			callback: 		commandMap,
+			name:        "map",
+			description: "Displays next 20 world locations",
+			callback:    commandMap,
 		},
 		"mapb": {
-			name: 			"mapb",
-			description: 	"Displays previous 20 locations",
-			callback: 		commandMapB,
+			name:        "mapb",
+			description: "Displays previous 20 locations",
+			callback:    commandMapB,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Displays the pokemons in a particular area",
+			callback:    commandExplore,
 		},
 	}
 
 	return commands
 }
-
 
 func cleanInput(text string) []string {
 	var pokemons []string
@@ -62,11 +65,11 @@ func cleanInput(text string) []string {
 	return pokemons
 }
 
-func startRepl() { 
+func startRepl() {
 	scanner := bufio.NewScanner(os.Stdin)
 
-	cfg := &paginationConfig{} 
-	
+	cfg := &paginationConfig{}
+
 	for {
 		fmt.Print("Pokedex >")
 
@@ -80,15 +83,17 @@ func startRepl() {
 
 			commands := commands()
 			if value, exists := commands[s[0]]; exists {
-				value.callback(cfg)
+				locationArea := ""
+				if s[0] == commands["explore"].name {
+					locationArea = s[1]
+				}
+				value.callback(cfg, locationArea)
 			} else {
 				fmt.Print("Unknown command")
 			}
 
 			fmt.Print("\n")
-			
+
 		}
 	}
 }
-
-

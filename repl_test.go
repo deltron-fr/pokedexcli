@@ -3,16 +3,16 @@ package main
 import "testing"
 
 func TestCleanIn(t *testing.T) {
-	cases := []struct{
-		input	string
+	cases := []struct {
+		input    string
 		expected []string
 	}{
 		{
-			input:	"	hello world	",
+			input:    "	hello world	",
 			expected: []string{"hello", "world"},
 		},
 		{
-			input: "Charmander PIKACHU pikAZu",
+			input:    "Charmander PIKACHU pikAZu",
 			expected: []string{"charmander", "pikachu", "pikazu"},
 		},
 	}
@@ -21,7 +21,7 @@ func TestCleanIn(t *testing.T) {
 		actual := cleanInput(c.input)
 		if len(actual) != len(c.expected) {
 			t.Errorf("the length of input - %v is not equal to the length of the expected result - %v", c.input, c.expected)
-		
+
 		}
 		for i := range actual {
 			word := actual[i]

@@ -2,11 +2,11 @@ package pokeapi
 
 import (
 	"encoding/json"
-	"net/http"
 	"io"
+	"net/http"
 )
 
-func FetchLocationPage(url string) (Location, []byte, error){
+func FetchLocationPage(url string) (Location, []byte, error) {
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return Location{}, nil, err
@@ -19,17 +19,15 @@ func FetchLocationPage(url string) (Location, []byte, error){
 	}
 	defer res.Body.Close()
 
-
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-    	return Location{}, nil, err
+		return Location{}, nil, err
 	}
-
 
 	var location Location
 	if err := json.Unmarshal(body, &location); err != nil {
-        return Location{}, nil, err
-    }
+		return Location{}, nil, err
+	}
 
 	return location, body, nil
 }

@@ -1,9 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
-	"encoding/json"
 
 	"github.com/deltron-fr/pokedexcli/internal/pokeapi"
 	"github.com/deltron-fr/pokedexcli/internal/pokecache"
@@ -13,10 +13,9 @@ const interval = (5 * time.Second)
 
 var cache *pokecache.Cache = pokecache.NewCache(interval)
 
-
-func commandMap(config *paginationConfig) error {
+func commandMap(config *paginationConfig, areaName string) error {
 	url := config.Next
-	
+
 	if url == "" {
 		url = "https://pokeapi.co/api/v2/location-area?limit=20"
 	}
@@ -54,12 +53,12 @@ func commandMap(config *paginationConfig) error {
 		config.Previous = p.Previous
 
 	}
-	
+
 	return nil
 
 }
 
-func commandMapB(config *paginationConfig) error {
+func commandMapB(config *paginationConfig, areaName string) error {
 	url := config.Previous
 	if url == "" {
 		fmt.Print("you're on the first page!")
@@ -95,7 +94,7 @@ func commandMapB(config *paginationConfig) error {
 		config.Next = p.Next
 		config.Previous = p.Previous
 	}
-	
+
 	return nil
 
 }

@@ -1,11 +1,9 @@
 package pokecache
 
 import (
-	"testing"
 	"fmt"
+	"testing"
 	"time"
-
-	
 )
 
 func TestAddGet(t *testing.T) {
