@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"errors"
 )
 
 func FetchPokemons(url string) (PokemonEncouters, []byte, error) {
@@ -41,19 +42,20 @@ type PokemonEncouters struct {
 	} `json:"pokemon_encounters"`
 }
 
-func commandExplore(config *paginationConfig, locationName string) error {
-	url := "https://pokeapi.co/api/v2/location-area/" + locationName
+func commandExplore(config *paginationConfig, args ...string) error {
 
-	if locationName == "" {
-		return nil
+	if len(args) != 1 {
+		return errors.New("you must provide a location name")
 	}
+
+	url := "https://pokeapi.co/api/v2/location-area/" + args[0]
 
 	page, _, err := FetchPokemons(url)
 	if err != nil {
 		return err
 	}
 
-	fmt.Printf("Exploring %s...\n", locationName)
+	fmt.Printf("Exploring %s...\n", args[0])
 	fmt.Print("Found Pokemon:\n")
 
 	

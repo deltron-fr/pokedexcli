@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-func commandHelp(config *paginationConfig, areaName string) error {
+func commandHelp(config *paginationConfig, args ...string) error {
 	fmt.Print("Welcome to the Pokedex!\nUsage:\n\n")
 	commands := commands()
 	for _, command := range commands {

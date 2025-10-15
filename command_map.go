@@ -13,7 +13,7 @@ const interval = (5 * time.Second)
 
 var cache *pokecache.Cache = pokecache.NewCache(interval)
 
-func commandMap(config *paginationConfig, areaName string) error {
+func commandMap(config *paginationConfig, args ...string) error {
 	url := config.Next
 
 	if url == "" {
@@ -58,7 +58,7 @@ func commandMap(config *paginationConfig, areaName string) error {
 
 }
 
-func commandMapB(config *paginationConfig, areaName string) error {
+func commandMapB(config *paginationConfig, args ...string) error {
 	url := config.Previous
 	if url == "" {
 		fmt.Print("you're on the first page!")

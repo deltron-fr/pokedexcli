@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-type commandFunc func(*paginationConfig, string) error
+type commandFunc func(*paginationConfig, ...string) error
 
 type cliCommand struct {
 	name        string
@@ -47,6 +47,11 @@ func commands() map[string]cliCommand {
 			description: "Displays the pokemons in a particular area",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name: "catch",
+			description: "Catches a pokemon",
+			callback: commandCatch,
+		},
 	}
 
 	return commands
@@ -81,13 +86,14 @@ func startRepl() {
 				continue
 			}
 
+			args := []string{}
+			if len(s) > 0 {
+				args = s[1:]
+			}
+
 			commands := commands()
 			if value, exists := commands[s[0]]; exists {
-				locationArea := ""
-				if s[0] == commands["explore"].name {
-					locationArea = s[1]
-				}
-				value.callback(cfg, locationArea)
+				value.callback(cfg, args...)
 			} else {
 				fmt.Print("Unknown command")
 			}

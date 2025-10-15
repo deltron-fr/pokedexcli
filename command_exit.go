@@ -5,7 +5,7 @@ import (
 	"os"
 )
 
-func commandExit(config *paginationConfig, areaName string) error {
+func commandExit(config *paginationConfig, args ...string) error {
 	fmt.Print("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 
